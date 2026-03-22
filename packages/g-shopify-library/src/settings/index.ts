@@ -1,9 +1,10 @@
-import { z } from 'zod'
 import type { Merge } from 'type-fest'
+import { z } from 'zod'
+
 import { BasicSettings } from './basic.js'
-import { SpecializedSettings } from './specialized.js'
 import { ShopifySettings } from './shopify.js'
 import { SidebarSettings } from './sidebar.js'
+import { SpecializedSettings } from './specialized.js'
 export const SettingSchemaMap = {
     ...BasicSettings,
     ...SpecializedSettings,
@@ -11,16 +12,16 @@ export const SettingSchemaMap = {
     ...SidebarSettings,
 }
 const baseSchema = z.object({
-    label: z.string().optional(), ///todo: not sure if for shopify
+    id: z.string(), ///todo: not sure if for shopify
     info: z.string().optional(),
-    id: z.string(),
+    label: z.string().optional(),
 })
 export type SettingTypes = keyof typeof SettingSchemaMap
 export type AllSettingTypes = SettingTypes
 
 export type Setting<
     Type extends keyof typeof SettingSchemaMap = keyof typeof SettingSchemaMap,
-    id extends string = string
+    id extends string = string,
 > = Type extends 'paragraph' | 'header'
     ? z.infer<(typeof SettingSchemaMap)[Type]>
     : Merge<
@@ -40,16 +41,16 @@ export type SettingsMapped<T extends Record<string, Setting>> = Array<
 
 export const getSettingSchema = (id: string | undefined = undefined) => {
     let baseSchemaID = z.object({
-        label: z.string().optional(), ///todo: not sure if for shopify
+        id: z.string(), ///todo: not sure if for shopify
         info: z.string().optional(),
-        id: z.string(),
+        label: z.string().optional(),
     })
 
     if (id !== undefined) {
         baseSchemaID = z.object({
-            label: z.string().optional(), ///todo: not sure if for shopify
+            id: z.string().regex(new RegExp(id)), ///todo: not sure if for shopify
             info: z.string().optional(),
-            id: z.string().regex(new RegExp(id)),
+            label: z.string().optional(),
         })
     }
 
@@ -66,7 +67,7 @@ export const getSettingSchema = (id: string | undefined = undefined) => {
                 ...Object.values(SpecializedSettings),
                 ...Object.values(ShopifySettings),
             ]),
-            baseSchemaID
+            baseSchemaID,
         ),
 
         z.discriminatedUnion('type', [
@@ -92,9 +93,9 @@ const getSettingsFactory =
     <
         T extends
             | ReturnType<typeof getSettingGroupSchema>
-            | ReturnType<typeof getSettingSchema>
+            | ReturnType<typeof getSettingSchema>,
     >(
-        schema: T
+        schema: T,
     ) =>
     (data: unknown): z.infer<T> | undefined => {
         if (parseValidatorFactory(schema)(data)) {
@@ -108,7 +109,7 @@ export const parseSettings = getSettingsFactory(getSettingGroupSchema())
 export const parseSettingsGroup = (
     data: unknown,
     id_prefix: string | undefined = undefined,
-    id_suffix: string | undefined = undefined
+    id_suffix: string | undefined = undefined,
 ) => {
     const _schema = getSettingGroupSchema().transform((data_array) => {
         /* * Transform result to add prefix/suffix * */
@@ -135,7 +136,7 @@ export const parseSettingsGroup = (
 
 export const parseSingleSetting = (
     data: unknown,
-    id: string | undefined = undefined
+    id: string | undefined = undefined,
 ) => {
     const _schema = getSettingSchema(id)
     if (parseValidatorFactory(_schema)(data)) {

@@ -1,4 +1,4 @@
-import { zod } from '@snailicide/g-library'
+import { zod } from '@snailicide/g-library/node'
 import { z } from 'zod'
 
 /**
@@ -7,27 +7,28 @@ import { z } from 'zod'
  * @param {string} themeRoot ['./theme'] - file path to shopify theme root.
  * @param {string} modulesDir ['./modules'] - description
  */
-const plugin_options_schema = zod.object({
-    themeRoot: zod.optionalDefault(zod.filePath, './theme'),
-    modulesDir: zod.optionalDefault(zod.filePath, './modules'),
-    sections: zod.optionalDefault(
-        z.object({
-            prefix: zod.optionalDefault(zod.string(), 'g-'), // todo: 'g-%dir%'
-            copy: zod.optionalDefault(zod.boolean(), false),
-            file_name: zod.optionalDefault(zod.string(), 'section'),
-        }),
-        { prefix: 'g-', copy: false, file_name: 'section' }
-    ),
-    snippets: zod.optionalDefault(
-        z.object({
-            prefix: zod.optionalDefault(zod.string(), 'g-'),
-            copy: zod.optionalDefault(zod.boolean(), false),
-            file_name: zod.optionalDefault(zod.string(), '*'),
-        }),
-        { prefix: 'g-', copy: false, file_name: '*' }
-    ),
+export const plugin_options_schema = zod.object({
+    //zod.filePath.default('./theme'),
+    modulesDir: zod.fsPathTypeExists('directory').default('./modules'),
+    sections: z
+        .object({
+            // todo: 'g-%dir%'
+            copy: zod.boolean().default(false),
+            file_name: zod.string().default('section'),
+            prefix: zod.string().default('g-'),
+        })
+        .default({ copy: false, file_name: 'section', prefix: 'g-' }),
+    snippets: z
+        .object({
+            // todo: 'g-%dir%'
+            copy: zod.boolean().default(false),
+            file_name: zod.string().default('*'),
+            prefix: zod.string().default('g-'),
+        })
+        .default({ copy: false, file_name: '*', prefix: 'g-' }),
+    themeRoot: zod.fsPathTypeExists('directory').default('./theme'),
 })
-
+/*
 const resolved_plugin_options_schema = zod.object({
     themeRoot: zod.filePath,
     modulesDir: zod.filePath,
@@ -41,27 +42,20 @@ const resolved_plugin_options_schema = zod.object({
         copy: zod.boolean(),
         file_name: zod.string(),
     }),
-})
+})*/
 
-export type ShopifyLiquidModulesOptions = z.infer<typeof plugin_options_schema>
+export type ShopifyLiquidModulesOptions = z.input<typeof plugin_options_schema>
 export type ResolvedShopifyLiquidModulesOptions = z.infer<
-    typeof resolved_plugin_options_schema
+    typeof plugin_options_schema
 >
 
 export const resolveOptions = (
-    options: ShopifyLiquidModulesOptions
+    options: ShopifyLiquidModulesOptions,
 ): ResolvedShopifyLiquidModulesOptions | undefined => {
     if (plugin_options_schema.safeParse(options).success) {
-        if (
-            resolved_plugin_options_schema.safeParse(
-                plugin_options_schema.parse(options)
-            ).success
-        ) {
-            return resolved_plugin_options_schema.parse(
-                plugin_options_schema.parse(options)
-            )
-        }
+        return plugin_options_schema.parse(plugin_options_schema.parse(options))
     } else {
+        //report error
         plugin_options_schema.parse(options)
     }
     return undefined

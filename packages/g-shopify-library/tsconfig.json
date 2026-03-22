@@ -1,16 +1,11 @@
 {
     "extends": "@snailicide/build-config/tsconfig-base",
     "compilerOptions": {
-        "target": "ESNext",
-        "lib": ["ESNext", "DOM"],
-        "composite": true,
-        "noEmit": true,
-        "module": "ESNext",
         "rootDir": ".",
-        "types": ["@types/jest", "jest"],
-        "typeRoots": ["@types/jest", "jest"]
+        "types": ["node"]
     },
-    "exclude": ["./node_modules"],
-    "include": ["./**/*.test.ts"],
+    "exclude": ["./src/**/*.ts"],
+    "files": ["./package.json"],
+    "include": ["./*.ts"],
     "references": [{ "path": "./src" }]
 }

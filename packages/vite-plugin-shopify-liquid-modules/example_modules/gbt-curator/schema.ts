@@ -1,16 +1,18 @@
 import {
-    SectionSchema,
     parseSectionSchema,
+    SectionSchema,
 } from '@snailicide/g-shopify-library'
+
 import curator_settings from './settings.js'
 
 export const getSchema = () => {
     const _settings = curator_settings
 
     const schema: SectionSchema = {
+        limit: 100,
         name: 'Curator IO',
-        tag: 'section',
         settings: _settings,
+        tag: 'section',
         /* presets: [
             {
                 name: 'gbt-curator-io',

@@ -1,5 +1,4 @@
-import { zod } from '@snailicide/g-library'
-
+import { z } from 'zod'
 /*
  * sidebar_settings_schema_map
  * @type { Record<string,z.ZodSchema> }
@@ -7,13 +6,13 @@ import { zod } from '@snailicide/g-library'
  * @property {z.ZodSchema}  paragraph
  */
 export const sidebar_settings_schema_map = {
-    header: zod.object({
-        type: zod.literal('header'),
-        content: zod.string(), //todo:maybe a void type?
+    header: z.object({
+        content: z.string(),
+        type: z.literal('header'), //todo:maybe a void type?
     }),
-    paragraph: zod.object({
-        type: zod.literal('paragraph'),
-        content: zod.string(),
+    paragraph: z.object({
+        content: z.string(),
+        type: z.literal('paragraph'),
     }),
 }
 

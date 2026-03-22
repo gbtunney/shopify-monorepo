@@ -1,0 +1,20 @@
+{
+    "extends": "@snailicide/build-config/tsconfig-base",
+    "compilerOptions": {
+        "target": "ESNext",
+        "lib": ["ESNext", "DOM"],
+        "composite": true,
+        "module": "ESNext",
+        "types": [""],
+        "rootDir": "."
+    },
+    "exclude": ["./*.ts"],
+    "files": [
+        "./.lintstagedrc.mts",
+        "./.markdownlint-cli2.mts",
+        "./commitlint.config.ts",
+        "./prettier.config.ts"
+        //  "./typedoc.config.ts"
+        // "./.vitepress/config.mts"
+    ]
+}

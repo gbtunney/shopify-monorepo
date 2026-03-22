@@ -128,15 +128,45 @@ package.lock
 # pnpm's lockfile, workspace definitions and hooks.
 # We're using npm, and it provides its lockfile and settings.
 #todo: remove for prod
-pnpm-lock.yaml
+#pnpm-lock.yaml
 #pnpm-workspace.yaml
 pnpmfile.js
 
 # Log files.
 *.log
 *.log.*
+scratch
+examples
+
+# JSLike Files
+*.js
+*.d.ts
+*.d.ts.map
+*.js.map
+*.mjs
+*.d.mts
+*.mjs.map
+*.d.mts.map
+*.cjs
+*.d.cts
+*.cjs.map
+*.d.cts.map
+!eslint.config.js
 
 #todo: figure out what to do with this
 *.test.js
+examples
+apps
+docs/private
 
-themes
+# packages/**/docs/**/*
+packages/**/releases/*
+.nx
+.ssh
+.secrets
+.history
+.env
+**/.vitepress/cache
+
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md

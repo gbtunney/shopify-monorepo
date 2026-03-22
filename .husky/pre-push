@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Protect master/main from direct pushes.
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+PROTECTED_BRANCHES="master main"
+
+echo "\n===\n>> Running in shell:: $SHELL"
+echo ">> Pre-push Hook:: Checking BRANCH: $BRANCH\n===\n"
+
+for protected in $PROTECTED_BRANCHES; do
+    if [ "$BRNCH" = "$protected" ]; then
+        echo "\n🚫 Push directly to BRANCH: $BRANCH is not allowed!\n"
+        exit 1
+    fi
+done
