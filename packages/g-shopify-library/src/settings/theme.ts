@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { parseValidatorFactory, getSettingGroupSchema } from './index.js'
+
+import { getSettingGroupSchema, parseValidatorFactory } from './index.js'
 /*
 reference
 export type ThemeInfo = {
@@ -13,11 +14,12 @@ export type ThemeInfo = {
 
 const theme_info_schema = z.object({
     name: z.literal('theme_info'),
-    theme_name: z.string(),
-    theme_version: z.string(), //should be semver eventually
+    //should be semver eventually
     theme_author: z.string(),
     theme_documentation_url: z.string().optional(),
+    theme_name: z.string(),
     theme_support_url: z.string().optional(),
+    theme_version: z.string(),
 })
 export type ThemeInfo = z.infer<typeof theme_info_schema>
 
@@ -34,7 +36,7 @@ const global_settings_schema = z
 export type GlobalSettingsSchema = z.infer<typeof global_settings_schema>
 const getGlobalSettingsFactory =
     <T extends typeof global_settings_section | typeof global_settings_schema>(
-        schema: T
+        schema: T,
     ) =>
     (data: unknown): z.infer<T> | undefined => {
         if (parseValidatorFactory(schema)(data)) {
@@ -44,8 +46,8 @@ const getGlobalSettingsFactory =
     }
 
 export const parseThemeSettings = getGlobalSettingsFactory(
-    global_settings_schema
+    global_settings_schema,
 )
 export const parseThemeSettingSection = getGlobalSettingsFactory(
-    global_settings_section
+    global_settings_section,
 )

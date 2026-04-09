@@ -1,104 +1,85 @@
-import path from 'path'
-import fs from 'fs'
+import { objectUtils, tg } from '@snailicide/g-library'
+import { node, zod } from '@snailicide/g-library/node'
 import shell from 'shelljs'
-import { Plugin, ResolvedConfig } from 'vite'
+import { Plugin } from 'vite'
+import z from 'zod'
+import fs from 'fs'
+import path from 'path'
 import {
-    ShopifyLiquidModulesOptions,
+    plugin_options_schema,
     ResolvedShopifyLiquidModulesOptions,
     resolveOptions,
-} from './options'
-import { getJSONString, node, tg, zod } from '@snailicide/g-library'
-import * as console from 'console'
+    ShopifyLiquidModulesOptions,
+} from './options.js'
+
 export default function shopifyModules(
-    options: ShopifyLiquidModulesOptions = {}
+    options: ShopifyLiquidModulesOptions = {},
 ): Plugin {
     const resolvedOptions = resolveOptions(options)
-    let _config: ResolvedConfig
-    if (tg.isNotUndefined(resolvedOptions)) processModules(resolvedOptions)
+    if (tg.isNotUndefined(resolvedOptions))
+        processModules(resolvedOptions as ResolvedShopifyLiquidModulesOptions)
 
     return {
         name: 'vite-plugin-shopify-liquid-modules',
     }
 }
-export type {
-    ShopifyLiquidModulesOptions,
-    ResolvedShopifyLiquidModulesOptions,
-    resolveOptions,
-} from './options'
 
-const processModules = ({
-    modulesDir,
-    themeRoot,
-    sections,
-    snippets,
-}: ResolvedShopifyLiquidModulesOptions): void => {
-    if (
-        zod.filePath.safeParse(themeRoot).success &&
-        fs.existsSync(themeRoot) &&
-        zod.filePath.safeParse(modulesDir).success &&
-        fs.existsSync(modulesDir)
-    ) {
-        const outThemePath = zod.filePath.parse(themeRoot)
-        const outSectionsDir = path.resolve(outThemePath, './sections')
-        const outSnippetsDir = path.resolve(outThemePath, './snippets')
-        shell.mkdir('-p', outSectionsDir, outSnippetsDir)
+type PluginSchema = typeof plugin_options_schema
+const _dummy: PluginSchema = plugin_options_schema
+const processModules = <
+    Schema extends z.ZodType = typeof plugin_options_schema,
+>(
+    _value: z.infer<typeof plugin_options_schema>,
+): void => {
+    const {
+        modulesDir,
+        sections,
+        snippets,
+        themeRoot,
+    }: z.infer<typeof plugin_options_schema> = _value
+    const outSectionsDir = path.resolve(themeRoot, './sections')
+    const outSnippetsDir = path.resolve(themeRoot, './snippets')
+    shell.mkdir('-p', outSectionsDir, outSnippetsDir)
 
-        const inModulesDir = zod.filePath.parse(modulesDir)
-        if (sections.copy) {
-            ///get list of potential modules with section files.
-            const sectionFileArr = node.getFilePathArr(
-                `${inModulesDir}/**/${sections.file_name}.liquid`
+    if (sections.copy) {
+        ///get list of potential modules with section files.
+        const sectionFileArr = node.getFilePathArr(
+            `${modulesDir.toString()}/**/${sections.file_name.toString()}.liquid`,
+        )
+        sectionFileArr.forEach((section_file) => {
+            const true_module_name = section_file.parentdirname
+            const module_path = zod
+                .filePath()
+                .parse(`${modulesDir}/${true_module_name}`)
+            //LOAD SECTION FILE TO CHECK
+            const section_file_content = fs.readFileSync(
+                section_file.absolute,
+                'utf8',
             )
-            sectionFileArr.forEach((section_file) => {
-                const true_module_name = section_file.parentdirname
-                const module_path = zod.filePath.parse(
-                    `${inModulesDir}/${true_module_name}`
-                )
-                //LOAD SECTION FILE TO CHECK
-                const section_file_content = fs.readFileSync(
-                    section_file.absolute,
-                    'utf8'
-                )
-                //  todo:  %dir%
-                const result_path = `${outSectionsDir}/${sections.prefix}${true_module_name}.liquid`
-                const newSection = replaceSchemaTags(
-                    section_file_content,
-                    module_path,
-                    result_path
-                )
+            //  todo:  %dir%
+            const _prefix: string =
+                sections.prefix === undefined ? '' : sections.prefix
+            const result_path = `${outSectionsDir}/${_prefix}${true_module_name}.liquid`
+            const newSection = replaceSchemaTags(
+                section_file_content,
+                module_path,
+                result_path,
+            )
+        })
+    }
+    if (snippets.copy) {
+        const snippetFileArr = node
+            .getFilePathArr(`${modulesDir}/**/${snippets.file_name}.liquid`)
+            .filter((snippet_file) => {
+                return snippet_file.filename !== sections.file_name
             })
-        }
-        if (snippets.copy) {
-            const snippetFileArr = node
-                .getFilePathArr(
-                    `${inModulesDir}/**/${snippets.file_name}.liquid`
-                )
-                .filter((snippet_file) => {
-                    return snippet_file.filename !== sections.file_name
-                })
-            snippetFileArr.forEach((file) => {
-                const result_path = path.resolve(
-                    `${outSnippetsDir}/${snippets.prefix}${file.basename}`
-                )
-                const the_snippet_file = fs.readFileSync(file.absolute, 'utf8')
-                fs.writeFileSync(result_path, the_snippet_file)
-            })
-        }
-    } else {
-        const outThemePath = zod.filePath.parse(themeRoot)
-        const inModulesDir = zod.filePath.parse(modulesDir)
-        if (!fs.existsSync(outThemePath)) {
-            console.warn(
-                'Theme Root does not exist! No files output! ::',
-                outThemePath
+        snippetFileArr.forEach((file) => {
+            const result_path = path.resolve(
+                `${outSnippetsDir}/${snippets.prefix}${file.basename}`,
             )
-        }
-        if (!fs.existsSync(inModulesDir)) {
-            console.warn(
-                'Module Root does not exist! No files output! ::',
-                inModulesDir
-            )
-        }
+            const the_snippet_file = fs.readFileSync(file.absolute, 'utf8')
+            fs.writeFileSync(result_path, the_snippet_file)
+        })
     }
 }
 
@@ -113,7 +94,7 @@ const processModules = ({
 const replaceSchemaTags = async (
     fileContents: string,
     module_path: string,
-    result_path: string
+    result_path: string,
 ) => {
     const replaceableSchemaRegex =
         /{%-?\s*schema\s*('.*'|".*")\s*-?%}(([\s\S]*){%-?\s*endschema\s*-?%})?/
@@ -126,14 +107,14 @@ const replaceSchemaTags = async (
     const result = fileContents.match(replaceableSchemaRegex)
     if (result !== null) {
         const [match, importableFilePath, , contents] = result
-        if (tg.isNotUndefined(importableFilePath)) {
-            const _importableFilePath = importableFilePath.replace(
+        if (importableFilePath !== undefined) {
+            const _importableFilePath: string = importableFilePath.replace(
                 /(^('|"))|(('|")$)/g,
-                ''
+                '',
             )
             if (
                 fs.existsSync(
-                    path.resolve(`${module_path}/${_importableFilePath}`)
+                    path.resolve(`${module_path}/${_importableFilePath}`),
                 )
             ) {
                 const { default: getSchema } = await import(
@@ -141,7 +122,7 @@ const replaceSchemaTags = async (
                 )
                 const endfile = fileContents.replace(
                     replaceableSchemaRegex,
-                    `{% schema %}\n${getJSONString(getSchema)}\n{% endschema %}`
+                    `{% schema %}\n${objectUtils.prettyPrintJSON(getSchema)}\n{% endschema %}`,
                 )
                 fs.writeFileSync(path.resolve(result_path), endfile)
                 return endfile
@@ -150,3 +131,9 @@ const replaceSchemaTags = async (
     }
     return
 }
+
+export type {
+    ResolvedShopifyLiquidModulesOptions,
+    resolveOptions,
+    ShopifyLiquidModulesOptions,
+} from './options.js'

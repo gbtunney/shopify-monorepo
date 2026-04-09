@@ -1,39 +1,26 @@
-import { zod } from '@snailicide/g-library'
+import { zod } from '@snailicide/g-library/node'
 import { z } from 'zod'
 
-const plugin_theme_schema = zod.object({
-    themeRoot: zod.optionalDefault(zod.filePath, '.'),
-    sourceCodeDir: zod.optionalDefault(zod.filePath, './src'),
-    entryPoints: zod.optionalDefault(z.record(z.string()), {
+const plugin_theme_schema = z.object({
+    entryPoints: z.record(z.string(), z.string()).default({
         'settings_schema.json': 'settings_schema.js',
     }),
+    sourceCodeDir: zod.fsPathTypeExists('directory').default('./src'),
+    themeRoot: zod.fsPathTypeExists('directory').default('./theme'),
 })
 
-const resolved_plugin_theme_schema = zod.object({
-    themeRoot: zod.filePath,
-    sourceCodeDir: zod.filePath,
-    entryPoints: z.record(z.string()), //z.record(zod.filePath)
-})
-
-export type ShopifyThemeSchemaOptions = z.infer<typeof plugin_theme_schema>
+export type ShopifyThemeSchemaOptions = z.input<typeof plugin_theme_schema>
 export type ResolvedShopifyThemeSchemaOptions = z.infer<
-    typeof resolved_plugin_theme_schema
+    typeof plugin_theme_schema
 >
 
 export const resolveOptions = (
-    options: ShopifyThemeSchemaOptions
+    options: ShopifyThemeSchemaOptions,
 ): ResolvedShopifyThemeSchemaOptions | undefined => {
     if (plugin_theme_schema.safeParse(options).success) {
-        if (
-            resolved_plugin_theme_schema.safeParse(
-                plugin_theme_schema.parse(options)
-            ).success
-        ) {
-            return resolved_plugin_theme_schema.parse(
-                plugin_theme_schema.parse(options)
-            )
-        }
+        return plugin_theme_schema.parse(plugin_theme_schema.parse(options))
     } else {
+        //report errors
         plugin_theme_schema.parse(options)
     }
     return undefined

@@ -1,10 +1,6 @@
 import { z } from 'zod'
-import { zod } from '@snailicide/g-library'
-import { text_base, select_option } from './composable.js'
-import { tg } from '@snailicide/g-library'
-import { SettingTypes } from '../section_schema/setting.types'
-import { Merge } from 'type-fest'
-import { SidebarSettings } from './sidebar'
+
+import { select_option, text_base } from './composable.js'
 /**
  * Basic_settings_schema_map Basic Settings Schema Definition Map
  *
@@ -18,51 +14,47 @@ import { SidebarSettings } from './sidebar'
  * @property {z.ZodSchema} rangd
  */
 const basic_settings_schema_map = {
-    text: text_base.extend({
-        type: zod.literal('text'),
+    checkbox: z.object({
+        default: z.boolean().default(false),
+        type: z.literal('checkbox'),
     }),
-    textarea: text_base.extend({
-        type: zod.literal('textarea'),
+    number: z.object({
+        default: z.number().default(4444),
+        placeholder: z.string().optional(),
+        type: z.literal('number'), //zod.string().optional(),
     }),
-    number: zod.object({
-        type: zod.literal('number'),
-        default: zod.optionalDefault(zod.number(), 4444),
-        placeholder: zod.string().optional(), //zod.string().optional(),
-    }),
-    checkbox: zod.object({
-        type: zod.literal('checkbox'),
-        default: zod.optionalDefault(zod.boolean(), false),
-    }),
-    radio: zod.object({
-        type: zod.literal('radio'),
-        options: zod.array(select_option), //format?
+    radio: z.object({
+        //format?
         /* * default - If unspecified, then the first option is selected using index=0 * */
-        default: zod.union([
-            zod.string(),
-            zod.optionalDefault(zod.number(), 0),
-        ]),
+        default: z.union([z.string(), z.number().default(0)]),
+        options: z.array(select_option),
+        type: z.literal('radio'),
     }),
-    select: zod.object({
-        //todo: make this dynamic or factory??
-        type: zod.literal('select'),
-        options: zod.array(select_option),
-        default: zod.union([
-            zod.string(),
-            zod.optionalDefault(zod.number(), 0),
-        ]),
-        group: zod.string().optional(), //group?: string /// no other info providewd
-    }),
-    range: zod.object({
-        type: z.literal('range'),
-        default: z.number(), //required by shopify for range only
-        min: zod.optionalDefault(z.number(), 0),
-        max: zod.optionalDefault(z.number(), 1000), //integer idk??
-        step: zod.optionalDefault(z.number().step(1), 1), //idk? or need constaints?
+    range: z.object({
+        default: z.number(),
+        //integer idk??
+        max: z.number().default(1000), //required by shopify for range only
+        min: z.number().default(0), //integer idk??
+        step: z.number().step(1).default(1),
+        type: z.literal('range'), //idk? or need constaints?
         /* * unit - example: "px" * */
         unit: z.union([
             z.enum(['px', '%', 'em', 'rem', 'vh']),
-            zod.optionalDefault(z.string(), 'px'),
+            z.string().default('px'),
         ]),
+    }),
+    select: z.object({
+        default: z.union([z.string(), z.number().default(0)]),
+        group: z.string().optional(),
+        options: z.array(select_option),
+        //todo: make this dynamic or factory??
+        type: z.literal('select'), //group?: string /// no other info providewd
+    }),
+    text: text_base.extend({
+        type: z.literal('text'),
+    }),
+    textarea: text_base.extend({
+        type: z.literal('textarea'),
     }),
 }
 enum BasicSettingsTypesEnum {

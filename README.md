@@ -1,19 +1,27 @@
-# 🐌 Welcome to gbtunney/shopify-monorepo🐌
+# Snailicide Monorepo [Repo](https://github.com/gbtunney/snailicide-monorepo)
 
-> Shopify theme development resources created by Gillian Tunney, a freelance developer and designer in Buffalo,NY
+## Helpful Links
 
-## Author
+- [pnpm](https://pnpm.io/motivation)
+- [typescript](https://www.typescriptlang.org/docs/)
+- [JSdoc Cheatsheet](https://devhints.io/jsdoc) tes example:::gi
 
-👤 **Gillian Tunney** | [github](https://github.com/gbtunney) | [email](mailto:gbtunney@mac.com)
+## Example monorepo project
 
-## Packages
+Creating a monorepo project with React and Express.JS using pnpm Workspaces.
+This is the source code of a blog post I am writing about this topic.
 
--   [@snailicide/g-shopify-library](./packages/g-shopify-library/README.md)
+Read the article:
+[Yarn Workspaces: Organize Your Project’s Codebase Like A Pro](https://www.smashingmagazine.com/2019/07/yarn-workspaces-organize-project-codebase-pro/)
 
--   [@snailicide/vite-plugin-shopify-liquid-modules](./packages/vite-plugin-shopify-liquid-modules/README.md)
+## How to install and execute
 
--   [@snailicide/vite-plugin-shopify-theme-schema](./packages/vite-plugin-shopify-theme-schema/README.md)
+> Important! Suggested package manager is [pnpm](https://pnpm.io)
 
-## Example
+1. _Clone this repository_ locally
+   `$ git clone git@github.com:gbtunney/snailicide-monorepo.git`
+2. Install the dependencies. Inside the root `$ pnpm install`
 
--   Example usage of vite plugins and section schema libraries: [**gbt-theme-dawn**](https://github.com/gbtunney/gbt-theme-dawn)
+## Commit to repository
+
+1. Invoke commitizen with commitlint config `$ pnpm commit`
